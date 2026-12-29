@@ -1,0 +1,20 @@
+# Services for development on a laptop. Start with: docker compose up -d --wait
+services:
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: cloudpilot
+      POSTGRES_PASSWORD: local-only # used only on laptops, never on AWS
+      POSTGRES_DB: cloudpilot
+    ports:
+      - "127.0.0.1:5433:5432" # 5433, in case PostgreSQL is already installed
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U cloudpilot -d cloudpilot"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  database:
