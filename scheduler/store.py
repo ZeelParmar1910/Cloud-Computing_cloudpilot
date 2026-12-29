@@ -78,3 +78,10 @@ def dispatch_next(connection, algorithm, workers):
     if job is None or not mark_dispatched(connection, job.job_id):
         return None
     return job
+
+
+def count_jobs(connection, status):
+    row = connection.execute(
+        "SELECT count(*) AS number FROM jobs WHERE status = %s", (status,)
+    )
+    return row.fetchone()["number"]

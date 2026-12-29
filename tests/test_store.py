@@ -1,24 +1,8 @@
 from uuid import uuid4
 
-import psycopg
 import pytest
 
 from scheduler import store
-from shared.database import connect, create_tables
-
-
-@pytest.fixture
-def db():
-    """A clean jobs table. Every change is undone after the test."""
-    try:
-        connection = connect()
-    except psycopg.OperationalError:
-        pytest.skip("database is not running: docker compose up -d --wait")
-    with connection:
-        create_tables(connection)
-        with connection.transaction(force_rollback=True):
-            connection.execute("DELETE FROM jobs")
-            yield connection
 
 
 def message(job_type="photo_resize", priority="medium"):

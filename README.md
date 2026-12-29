@@ -4,7 +4,7 @@ CloudPilot processes files for small online shops in the cloud. A shop uploads p
 
 **Course:** Cloud Computing | **Presentation:** 15 January 2027 | **Budget:** zero
 
-> **Status:** design finished. The scheduling algorithms work and choose jobs from the database. Queues, API, workers, storage and dashboard are not built yet. Update this line whenever a milestone is reached.
+> **Status:** design finished. The scheduler takes jobs from the intake queue, orders them in the database and sends them to the dispatch queue. The API and worker are only stand-ins. Storage, dashboard and AWS are not built yet. Update this line whenever a milestone is reached.
 
 New to the project? Read this page first, then [PROTOCOL.md](PROTOCOL.md) for our team rules and the exact job format, and [TEAM_START.md](TEAM_START.md) for your first task.
 
@@ -179,6 +179,7 @@ This is the planned layout. Work in your own folder where possible.
 | `infra/` | Terraform files | Niraj |
 | `experiments/` | Experiment runs, results and cost calculation | Zeel |
 | `experiments/workloads/` | Workload generator | Avishek |
+| `standins/` | Simple stand-ins for the API and worker, until the real ones exist | Zeel |
 | `tests/` | Automated tests | Everyone |
 
 ## Getting started
@@ -216,7 +217,7 @@ docker compose up -d --wait
 .venv/bin/python -m pytest
 ```
 
-All tests should pass. If some are **skipped**, the database is not running.
+All tests should pass. If some are **skipped**, the database or queues are not running.
 
 **4. Try it.** On Mac or Linux, use `.venv/bin/python` instead.
 
@@ -224,8 +225,18 @@ All tests should pass. If some are **skipped**, the database is not running.
 |---|---|
 | `.venv\Scripts\python -m scheduler.demo_database` | Each algorithm choosing jobs from the database |
 | `.venv\Scripts\python -m experiments.simulate` | The four algorithms compared |
-| `docker compose stop` | Stops the database and keeps its data |
+| `docker compose stop` | Stops everything and keeps the database. Queued messages are lost |
 | `docker compose down -v` | **Deletes** the local database. Needed after `shared/schema.sql` changes |
+
+**5. See the whole workflow.** Use three terminals:
+
+| Terminal | Command |
+|---|---|
+| 1 | `.venv\Scripts\python -m scheduler.main` |
+| 2 | `.venv\Scripts\python -m standins.worker` |
+| 3 | `.venv\Scripts\python -m standins.producer` |
+
+The producer sends six jobs, the scheduler orders them and the worker finishes them. Stop with Ctrl+C.
 
 ## Sample files
 

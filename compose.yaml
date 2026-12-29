@@ -16,5 +16,12 @@ services:
       timeout: 3s
       retries: 30
 
+  queues:
+    image: softwaremill/elasticmq-native:latest # behaves like AWS SQS
+    ports:
+      - "127.0.0.1:9324:9324"
+    volumes:
+      - ./shared/queues.conf:/opt/elasticmq.conf:ro
+
 volumes:
   database:
