@@ -4,9 +4,9 @@ CloudPilot processes files for small online shops in the cloud. A shop uploads p
 
 **Course:** Cloud Computing | **Presentation:** 15 January 2027 | **Budget:** zero
 
-> **Status:** design finished. The scheduling algorithms work in a simulation; the full system is not built yet. Update this line whenever a milestone is reached.
+> **Status:** design finished. The scheduling algorithms work and choose jobs from the database. Queues, API, workers, storage and dashboard are not built yet. Update this line whenever a milestone is reached.
 
-New to the project? Read this page first, then [PROTOCOL.md](PROTOCOL.md), which has our team rules and the exact job format.
+New to the project? Read this page first, then [PROTOCOL.md](PROTOCOL.md) for our team rules and the exact job format, and [TEAM_START.md](TEAM_START.md) for your first task.
 
 ## Contents
 
@@ -22,6 +22,7 @@ New to the project? Read this page first, then [PROTOCOL.md](PROTOCOL.md), which
 - [Technology](#technology)
 - [Folder structure](#folder-structure)
 - [Getting started](#getting-started)
+- [Sample files](#sample-files)
 - [Team](#team)
 - [Schedule](#schedule)
 - [Experiments](#experiments)
@@ -182,20 +183,61 @@ This is the planned layout. Work in your own folder where possible.
 
 ## Getting started
 
-Install these first:
+**1. Install these first**
 
-- Git
-- Docker Desktop
+- [Git](https://git-scm.com/downloads)
 - Python 3.12 or newer
+- [Docker Desktop](https://docs.docker.com/desktop/). On Windows, first run `wsl --install --no-distribution` in PowerShell as administrator, then restart.
 
-Then get the code:
+**2. Get the code**
 
-```bash
+```
 git clone https://github.com/ZeelParmar1910/Cloud-Computing_cloudpilot.git
 cd Cloud-Computing_cloudpilot
 ```
 
-**The start command will be added here with the first working version, due 2 January.** Whoever merges that version updates this section.
+**3. Install and start** (Docker Desktop must be running)
+
+Windows:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+docker compose up -d --wait
+.venv\Scripts\python -m pytest
+```
+
+Mac or Linux:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+docker compose up -d --wait
+.venv/bin/python -m pytest
+```
+
+All tests should pass. If some are **skipped**, the database is not running.
+
+**4. Try it.** On Mac or Linux, use `.venv/bin/python` instead.
+
+| Command | What it shows |
+|---|---|
+| `.venv\Scripts\python -m scheduler.demo_database` | Each algorithm choosing jobs from the database |
+| `.venv\Scripts\python -m experiments.simulate` | The four algorithms compared |
+| `docker compose stop` | Stops the database and keeps its data |
+| `docker compose down -v` | **Deletes** the local database. Needed after `shared/schema.sql` changes |
+
+## Sample files
+
+CloudPilot does not train a model, so it has no training dataset. The experiments use generated workloads, and workers process a small set of sample files:
+
+| Files | Source |
+|---|---|
+| About 20 product photos | [Amazon Berkeley Objects](https://registry.opendata.aws/amazon-berkeley-objects/), CC BY-NC 4.0, credit required |
+| About 20 invoices | [FATURA](https://zenodo.org/records/10371464), computer-generated. Check the licence before use |
+| 3 short videos | Filmed by us |
+
+Keep them in a folder called `sample-files/`. Git ignores it, so they are shared outside GitHub.
 
 ## Team
 
@@ -231,7 +273,7 @@ If we fall behind, we cut in this order: Lambda alert, GitHub Actions, learned j
 | Scheduling | FCFS, Priority, SJF, Adaptive, each with 3 fixed workers | Average, 95th percentile and longest wait; wait for Express jobs |
 | Scaling | 1 fixed worker, 5 fixed workers, autoscaling 1 to 5 | Throughput, wait, worker use, cost per 1,000 jobs |
 
-Every setting runs three times on the same workloads: steady, sudden burst and mixed.
+Every setting runs three times on the same workloads: steady, sudden burst and overload.
 
 We succeed if:
 
