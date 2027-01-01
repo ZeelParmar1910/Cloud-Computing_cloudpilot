@@ -55,7 +55,7 @@ resource "aws_autoscaling_group" "worker" {
 
   launch_template {
     id      = aws_launch_template.worker.id
-    version = "$Default"
+    version = aws_launch_template.worker.latest_version
   }
 
   lifecycle {

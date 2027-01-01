@@ -7,7 +7,7 @@ import socket
 from shared.queues import Queue, connect_sqs
 
 
-VISIBILITY_TIMEOUT = 60
+VISIBILITY_TIMEOUT = 70
 
 
 def create_worker_id():
