@@ -13,7 +13,9 @@ The tools named here are suggestions. The owner of each part decides.
 | Jobs table | `shared/schema.sql` | Working, needs everyone's approval |
 | Database connection | `shared/database.py` | Working |
 | Saving and choosing jobs | `scheduler/store.py` | Working and tested |
-| Local queues | | Zeel's next step |
+| Local queues and `Queue` helper | `shared/queues.py` | Working and tested |
+| Scheduler: intake to dispatch | `scheduler/main.py` | Working and tested |
+| Stand-in API and worker | `standins/` | Working, to be replaced |
 | API, workers, file storage, dashboard, AWS | | Not started |
 
 Use the shared connection instead of writing your own:
@@ -27,6 +29,19 @@ with connect() as connection:
         print(job["job_id"], job["status"])
 ```
 
+Use the shared queue helper the same way. The code is identical on AWS:
+
+```python
+from shared.queues import Queue, connect_sqs
+
+dispatch = Queue(connect_sqs(), "dispatch")
+for message in dispatch.receive(most=1, wait=1):
+    print(message.json()["job_id"])
+    dispatch.delete(message)
+```
+
+Start it while the scheduler and producer run, but not the stand-in worker, or both will take jobs.
+
 ## Who needs what from whom
 
 | Needed | From | For | By |
@@ -34,21 +49,20 @@ with connect() as connection:
 | Approval of `shared/schema.sql` | All | All | 30 Dec |
 | Claim, complete and retry functions | Siddhu | Niraj | 31 Dec |
 | `photo_resize` function | Avishek | Niraj | 31 Dec |
-| Local queues | Zeel | Siddhu, Niraj | 31 Dec |
 | Local file storage | Siddhu | Niraj | 1 Jan |
 
 ## Zeel: scheduler
 
-- **Next:** connect the intake queue, database and dispatch queue.
-- **Without the others:** use a small stand-in producer and worker.
-- **Done when:** a message sent to `intake` comes out of `dispatch` in the right order.
+- **Next:** resend stuck jobs, mark jobs `FAILED` after three crashes, and log the backlog every 30 seconds.
+- **Without the others:** use the stand-ins in `standins/`.
+- **Done when:** you stop the worker in the middle of a job and the job still finishes.
 
 ## Siddhu: API, database, file storage
 
 1. Review `shared/schema.sql`.
 2. Write `claim`, `complete` and `retry` functions in `shared/jobs.py`, using the SQL and rules in PROTOCOL.md. Niraj needs these first.
 3. Add a local S3-compatible server, such as SeaweedFS, to `compose.yaml`.
-4. Build the API in `api/`, for example with FastAPI: create a job with an upload link, confirm the upload, show the status.
+4. Build the API in `api/`, replacing `standins/producer.py`, for example with FastAPI: create a job with an upload link, confirm the upload, show the status.
 
 - **Without the others:** test the functions against the local database. `tests/test_store.py` shows how.
 - **Done when:** two workers try to claim the same job and only one succeeds.
@@ -57,7 +71,7 @@ with connect() as connection:
 
 1. Open the AWS account. The owner must never have had one before.
 2. Check that SQS and Auto Scaling open, and check the EC2 vCPU limit. We need 12, so **request an increase now**, because the answer can take time.
-3. Write the worker loop in `worker/`: receive, claim, run, save, delete.
+3. Write the worker loop in `worker/`: receive, claim, run, save, delete. Start from `standins/worker.py`.
 4. Start `infra/` with Terraform: one queue and one server first.
 
 - **Without the others:** let the worker run a function that only sleeps for 2 seconds.
