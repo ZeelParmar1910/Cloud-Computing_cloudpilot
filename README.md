@@ -4,7 +4,7 @@ CloudPilot processes files for small online shops in the cloud. A shop uploads p
 
 **Course:** Cloud Computing | **Presentation:** 15 January 2027 | **Budget:** zero
 
-> **Status:** design finished. The scheduler takes jobs from the intake queue, orders them in the database and sends them to the dispatch queue. The API and worker are only stand-ins. Storage, dashboard and AWS are not built yet. Update this line whenever a milestone is reached.
+> **Status:** design finished. The scheduler takes jobs from the intake queue, orders them in the database and sends them to the dispatch queue. It also recovers jobs when a worker crashes. The API and worker are only stand-ins. Storage, dashboard and AWS are not built yet. Update this line whenever a milestone is reached.
 
 New to the project? Read this page first, then [PROTOCOL.md](PROTOCOL.md) for our team rules and the exact job format, and [TEAM_START.md](TEAM_START.md) for your first task.
 
@@ -237,6 +237,14 @@ All tests should pass. If some are **skipped**, the database or queues are not r
 | 3 | `.venv\Scripts\python -m standins.producer` |
 
 The producer sends six jobs, the scheduler orders them and the worker finishes them. Stop with Ctrl+C.
+
+**6. Watch a job survive a crash**
+
+1. Run the scheduler, and a slow worker: `.venv\Scripts\python -m standins.worker 20`
+2. Run the producer, then press Ctrl+C in the worker window while a job is running.
+3. Start a normal worker: `.venv\Scripts\python -m standins.worker`
+
+After about 70 seconds, the interrupted job runs again and shows `attempt 2`.
 
 ## Sample files
 

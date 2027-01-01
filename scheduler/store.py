@@ -85,3 +85,23 @@ def count_jobs(connection, status):
         "SELECT count(*) AS number FROM jobs WHERE status = %s", (status,)
     )
     return row.fetchone()["number"]
+
+
+def record_measurement(connection, algorithm, workers, desired):
+    """Save one row for the dashboard and the experiments."""
+    connection.execute(
+        """
+        INSERT INTO measurements
+            (algorithm, waiting_jobs, running_jobs, unfinished_seconds,
+             workers, desired_workers)
+        VALUES (%s, %s, %s, %s, %s, %s)
+        """,
+        (
+            algorithm,
+            count_jobs(connection, "QUEUED") + count_jobs(connection, "DISPATCHED"),
+            count_jobs(connection, "RUNNING"),
+            unfinished_seconds(connection),
+            workers,
+            desired,
+        ),
+    )

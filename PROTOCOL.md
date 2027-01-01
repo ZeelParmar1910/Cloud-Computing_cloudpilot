@@ -77,6 +77,7 @@ Keep pull requests small enough to check in 15 minutes. If `main` is broken, fix
 We have free credits, not money. The account closes when the credits run out.
 
 - We use **one** shared account, and Niraj manages access. Everyone signs in as themselves.
+- We use **one** region: Stockholm (`eu-north-1`). Check it at the top right of the AWS console before creating anything.
 - **Never upgrade to the Paid plan.** That is what makes real charges possible.
 - Create everything with Terraform, so we can remove and rebuild it.
 - Say in the chat when you start and stop using AWS.
@@ -185,6 +186,18 @@ Upload links expire after 10 minutes. The largest allowed file is 50 MB.
 
 The API and dashboard only read this table. All times are UTC.
 
+## Measurements table
+
+The scheduler adds one row every 30 seconds. The dashboard and the experiments read it.
+
+| Column | Meaning |
+|---|---|
+| `recorded_at` | UTC time |
+| `algorithm` | `fcfs`, `priority`, `sjf` or `adaptive` |
+| `waiting_jobs`, `running_jobs` | Number of jobs |
+| `unfinished_seconds` | Estimated work that is not finished |
+| `workers`, `desired_workers` | Workers we have, and workers we should have |
+
 ## Job statuses
 
 ```mermaid
@@ -219,9 +232,11 @@ WHERE job_id = :id AND attempts < 3
 | One row updated | Runs the job |
 | No row, and the job is `RUNNING` | Leaves the message alone |
 | No row, any other status | Deletes the message |
-| The job is still running | Every 20 seconds, extends the claim and the SQS visibility timeout to 60 seconds |
+| The job is still running | Every 20 seconds, extends the claim to 60 seconds and the SQS visibility timeout to 70 seconds |
 | The job finishes | Saves the result only if it still holds the claim, then deletes the message |
 | The job raises an error | Sets `QUEUED`, or `FAILED` after attempt 3, then deletes the message |
+
+The visibility timeout is 10 seconds longer, so a crashed worker's claim has always expired when the message comes back.
 
 Workers run one job at a time. On AWS, a worker turns on scale-in protection while it is busy and turns it off when idle.
 
@@ -229,10 +244,10 @@ Workers run one job at a time. On AWS, a worker turns on scale-in protection whi
 
 - It is the only part that adds rows to the jobs table. If a `job_id` already exists, it ignores the repeat.
 - It never has more dispatched, unstarted jobs than idle workers + 1.
-- It sends a job again if it stays `DISPATCHED` for over 2 minutes.
+- It sends a job again if it stays `DISPATCHED` for over 2 minutes, or if a worker's claim expired over 2 minutes ago.
 - It marks a job `FAILED` if its claim expired after attempt 3.
 - It is the only part that changes the worker count.
-- It records the worker count and backlog every 30 seconds.
+- It records the worker count and backlog every 30 seconds in the `measurements` table.
 
 ---
 
@@ -248,6 +263,9 @@ Add a row whenever we decide something that affects more than one person.
 | 2026-12-26 | Files for online shops as the use case | Gives the system a real purpose |
 | 2026-12-26 | PostgreSQL in Docker, not Amazon RDS | Saves credits |
 | 2026-12-26 | Build on laptops first, then AWS Free plan | Zero budget, and a backup for the demo |
+| 2027-01-01 | SQS visibility timeout 70 seconds, claim 60 seconds | With equal times, a crashed job could wait an extra minute |
+| 2027-01-01 | New `measurements` table | Data for the dashboard and experiments |
+| 2027-01-01 | AWS region Stockholm (`eu-north-1`) | Frankfurt needs a plan upgrade. Our EC2 limit in Stockholm is 16 vCPUs, and we need 12 |
 
 ## Meeting notes template
 

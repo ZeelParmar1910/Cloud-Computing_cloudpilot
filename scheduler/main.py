@@ -10,13 +10,24 @@ Settings (environment variables):
 
 import json
 import os
+import time
 
 import psycopg
 
 from scheduler.algorithms import ALGORITHMS
-from scheduler.store import add_job, count_jobs, dispatch_next
+from scheduler.recovery import fail_crashed_jobs, resend_stuck_jobs
+from scheduler.scaling import WorkerScaler
+from scheduler.store import (
+    add_job,
+    count_jobs,
+    dispatch_next,
+    record_measurement,
+    unfinished_seconds,
+)
 from shared.database import connect, create_tables
 from shared.queues import Queue, connect_sqs
+
+MEASURE_EVERY = 30  # seconds
 
 
 def take_new_jobs(intake, connection, wait=0):
@@ -62,6 +73,8 @@ def main():
 
     sqs = connect_sqs()
     intake, dispatch = Queue(sqs, "intake"), Queue(sqs, "dispatch")
+    failed_jobs = Queue(sqs, "failed-jobs")
+    scaler, next_measurement = WorkerScaler(workers), 0.0
     with connect() as connection:
         create_tables(connection)
         print(f"scheduler running: {algorithm}, {workers} worker(s)", flush=True)
@@ -69,12 +82,21 @@ def main():
             added = take_new_jobs(intake, connection, wait=1)
             if added:
                 print(f"received {added} new job(s)", flush=True)
+            for job_id in resend_stuck_jobs(connection, dispatch):
+                print(f"sent again {job_id[:8]}", flush=True)
+            for job_id in fail_crashed_jobs(connection, failed_jobs):
+                print(f"FAILED     {job_id[:8]}  after 3 crashes", flush=True)
             for job in send_jobs(dispatch, connection, algorithm, workers):
                 print(
                     f"dispatched {job.job_id[:8]}  {job.priority:<6} "
                     f"{job.estimated_seconds:>4.0f} s",
                     flush=True,
                 )
+            if time.monotonic() >= next_measurement:
+                next_measurement = time.monotonic() + MEASURE_EVERY
+                # Step 6 will send this number to AWS. For now we only save it.
+                desired = scaler.update(unfinished_seconds(connection))
+                record_measurement(connection, algorithm, workers, desired)
 
 
 if __name__ == "__main__":
