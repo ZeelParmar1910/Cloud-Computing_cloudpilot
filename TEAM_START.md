@@ -17,6 +17,7 @@ The tools named here are suggestions. The owner of each part decides.
 | Scheduler: intake to dispatch | `scheduler/main.py` | Working and tested |
 | Recovery after a crash | `scheduler/recovery.py` | Working and tested |
 | Measurements for charts | `measurements` table | One row every 30 seconds |
+| Upload page | `web/` | Working with the stand-in API |
 | Stand-in API and worker | `standins/` | Working, to be replaced |
 | API, workers, file storage, dashboard, AWS | | Not started |
 
@@ -64,7 +65,7 @@ Start it while the scheduler and producer run, but not the stand-in worker, or b
 1. Review `shared/schema.sql`.
 2. Write `claim`, `complete` and `retry` functions in `shared/jobs.py`, using the SQL and rules in PROTOCOL.md. Niraj needs these first.
 3. Add a local S3-compatible server, such as SeaweedFS, to `compose.yaml`.
-4. Build the API in `api/`, replacing `standins/producer.py`, for example with FastAPI: create a job with an upload link, confirm the upload, show the status.
+4. Build the API in `api/`, for example with FastAPI. It replaces `standins/api.py` and answers the four requests listed in PROTOCOL.md, so the upload page works without changes.
 
 - **Without the others:** test the functions against the local database. `tests/test_store.py` shows how.
 - **Done when:** two workers try to claim the same job and only one succeeds.

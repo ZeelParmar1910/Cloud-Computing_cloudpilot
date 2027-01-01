@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CloudPilot: send files</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <strong>CloudPilot</strong>
+    <span>File processing for online shops</span>
+  </header>
+
+  <main>
+    <form id="send-form">
+      <h1>Send your files</h1>
+
+      <fieldset class="tasks">
+        <legend>What do you need?</legend>
+        <label><input type="radio" name="job_type" value="photo_resize" checked>
+          <b>Resize photos</b><span>Web and mobile versions</span></label>
+        <label><input type="radio" name="job_type" value="invoice_ocr">
+          <b>Read invoices</b><span>Text from scanned images</span></label>
+        <label><input type="radio" name="job_type" value="video_compress">
+          <b>Compress videos</b><span>Smaller files for your shop</span></label>
+      </fieldset>
+
+      <div class="files">
+        <label for="files" id="drop">
+          <b id="drop-title">Choose photos</b>
+          <span id="drop-hint">or drop them here, up to 50 MB each</span>
+        </label>
+        <input type="file" id="files" multiple>
+        <p id="chosen"></p>
+      </div>
+
+      <fieldset class="plans">
+        <legend>How urgent is it?</legend>
+        <label class="high"><input type="radio" name="priority" value="high">
+          <b>Express</b><span>Goes ahead of other files</span></label>
+        <label class="medium"><input type="radio" name="priority" value="medium" checked>
+          <b>Standard</b><span>For everyday work</span></label>
+        <label class="low"><input type="radio" name="priority" value="low">
+          <b>Bulk</b><span>Can wait when it is busy</span></label>
+      </fieldset>
+
+      <button id="send" disabled>Send files</button>
+      <p id="message" role="alert"></p>
+    </form>
+
+    <section aria-labelledby="list-title">
+      <div class="list-head">
+        <h2 id="list-title">Your files</h2>
+        <p id="summary" aria-live="polite"></p>
+        <button type="button" id="clear" hidden>Clear finished</button>
+      </div>
+      <p id="empty">Nothing sent yet. Your files appear here, with a download button when they are ready.</p>
+      <ul id="jobs"></ul>
+    </section>
+  </main>
+
+  <template id="job-template">
+    <li class="job">
+      <div class="plan"></div>
+      <div class="about"><b class="name"></b><span class="task"></span></div>
+      <div class="progress">
+        <div class="track" aria-hidden="true"><i></i><i></i><i></i></div>
+        <span class="status"></span>
+      </div>
+      <a class="download" hidden>Download</a>
+    </li>
+  </template>
+</body>
+</html>

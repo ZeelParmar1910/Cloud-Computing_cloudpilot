@@ -171,6 +171,7 @@ This is the planned layout. Work in your own folder where possible.
 |---|---|---|
 | `api/` | Uploads, job creation, job status | Siddhu |
 | `scheduler/` | Algorithms, dispatch, worker count | Zeel |
+| `web/` | Upload page for shops | Zeel |
 | `worker/` | Receives, claims and runs jobs | Niraj |
 | `worker/jobs/` | Photo, invoice and video processing | Avishek |
 | `dashboard/` | Live charts | Avishek |
@@ -238,7 +239,9 @@ All tests should pass. If some are **skipped**, the database or queues are not r
 
 The producer sends six jobs, the scheduler orders them and the worker finishes them. Stop with Ctrl+C.
 
-**6. Watch a job survive a crash**
+**6. Use the upload page.** Keep the scheduler and worker running, and start `.venv\Scripts\python -m standins.api`. Then open http://127.0.0.1:8000. The stand-ins do not change files, so the download is the original file.
+
+**7. Watch a job survive a crash**
 
 1. Run the scheduler, and a slow worker: `.venv\Scripts\python -m standins.worker 20`
 2. Run the producer, then press Ctrl+C in the worker window while a job is running.
@@ -262,7 +265,7 @@ Keep them in a folder called `sample-files/`. Git ignores it, so they are shared
 
 | Person | Main responsibility | Also owns |
 |---|---|---|
-| Zeel | Scheduling algorithms and worker count | Experiments, cost calculation |
+| Zeel | Scheduling algorithms and worker count | Experiments, cost calculation, upload page |
 | Siddhu | API and database | File storage, failure alert |
 | Niraj | AWS setup, queues, workers | Security, Terraform |
 | Avishek | Dashboard and CloudWatch | Job types, workload generator, GitHub Actions |

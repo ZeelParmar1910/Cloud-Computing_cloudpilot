@@ -153,6 +153,22 @@ The dispatch and failed-jobs queues carry only the ID:
 { "job_id": "7c1e4b0a-2f55-4a7e-9d0c-3b8f6f1a2e90" }
 ```
 
+## API for the upload page
+
+`standins/api.py` shows a simple working version.
+
+| Step | Request | Answer |
+|---|---|---|
+| 1. Create a job | `POST /jobs` with `filename`, `job_type`, `priority` | `201` with `job_id` and `upload_url` |
+| 2. Upload the file | `PUT` to `upload_url`, with the file as the body | `200` |
+| 3. Confirm | `POST /jobs/{job_id}/confirm` | `202`, and the job goes into the intake queue |
+| 4. Check | `GET /jobs/{job_id}` | `200` with `status`, `download_url` and `error` |
+
+- `download_url` is empty until the job is `COMPLETED`.
+- Until the scheduler has saved a confirmed job, step 4 answers `QUEUED`.
+- Wrong input gives `400`, an unknown job `404`, confirming without a file `409`.
+- On AWS, both links point to S3 and expire. The bucket must allow `PUT` from our page (CORS).
+
 ## Queues and files
 
 | Name | From | To |
@@ -266,6 +282,7 @@ Add a row whenever we decide something that affects more than one person.
 | 2027-01-01 | SQS visibility timeout 70 seconds, claim 60 seconds | With equal times, a crashed job could wait an extra minute |
 | 2027-01-01 | New `measurements` table | Data for the dashboard and experiments |
 | 2027-01-01 | AWS region Stockholm (`eu-north-1`) | Frankfurt needs a plan upgrade. Our EC2 limit in Stockholm is 16 vCPUs, and we need 12 |
+| 2027-01-01 | Zeel builds the upload page | Nobody owned it, and the demo starts there |
 
 ## Meeting notes template
 
