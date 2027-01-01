@@ -15,6 +15,8 @@ The tools named here are suggestions. The owner of each part decides.
 | Saving and choosing jobs | `scheduler/store.py` | Working and tested |
 | Local queues and `Queue` helper | `shared/queues.py` | Working and tested |
 | Scheduler: intake to dispatch | `scheduler/main.py` | Working and tested |
+| Recovery after a crash | `scheduler/recovery.py` | Working and tested |
+| Measurements for charts | `measurements` table | One row every 30 seconds |
 | Stand-in API and worker | `standins/` | Working, to be replaced |
 | API, workers, file storage, dashboard, AWS | | Not started |
 
@@ -53,9 +55,9 @@ Start it while the scheduler and producer run, but not the stand-in worker, or b
 
 ## Zeel: scheduler
 
-- **Next:** resend stuck jobs, mark jobs `FAILED` after three crashes, and log the backlog every 30 seconds.
-- **Without the others:** use the stand-ins in `standins/`.
-- **Done when:** you stop the worker in the middle of a job and the job still finishes.
+- **Next:** set the number of workers on AWS.
+- **Needs:** the Auto Scaling Group from Niraj.
+- **Done when:** a burst of jobs adds workers, and they are removed afterwards.
 
 ## Siddhu: API, database, file storage
 
@@ -88,7 +90,7 @@ Start it while the scheduler and producer run, but not the stand-in worker, or b
    ```
 
 3. Measure how long each one takes. The targets are 2, 8 and 25 seconds.
-4. Build the dashboard in `dashboard/`, for example with Streamlit: jobs per status, waiting times, worker count.
+4. Build the dashboard in `dashboard/`, for example with Streamlit: jobs per status, waiting times, worker count. The `jobs` and `measurements` tables have the data.
 
 - **Without the others:** the functions need only a file. For the dashboard, insert made-up jobs into your local database.
 - **Done when:** one sample photo becomes a web version and a mobile version.

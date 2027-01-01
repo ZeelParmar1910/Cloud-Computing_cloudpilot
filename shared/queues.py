@@ -35,7 +35,7 @@ def connect_sqs():
         }
     return boto3.client(
         "sqs",
-        region_name=os.environ.get("AWS_REGION", "eu-central-1"),
+        region_name=os.environ.get("AWS_REGION", "eu-north-1"),
         config=Config(connect_timeout=3, retries={"total_max_attempts": 3}),
         **settings,
     )

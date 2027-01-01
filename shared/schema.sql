@@ -1,4 +1,4 @@
--- The jobs table from PROTOCOL.md, Part 2.
+-- The tables from PROTOCOL.md, Part 2.
 -- This is part of the team contract: all four of us must approve changes.
 CREATE TABLE IF NOT EXISTS jobs (
     job_id            uuid PRIMARY KEY,
@@ -24,3 +24,15 @@ CREATE TABLE IF NOT EXISTS jobs (
 
 -- The scheduler looks up jobs by status all the time.
 CREATE INDEX IF NOT EXISTS jobs_status ON jobs (status);
+
+-- One row every 30 seconds, written by the scheduler. Used by the dashboard
+-- charts and the experiments.
+CREATE TABLE IF NOT EXISTS measurements (
+    recorded_at        timestamptz NOT NULL DEFAULT now(),
+    algorithm          text NOT NULL,
+    waiting_jobs       integer NOT NULL, -- QUEUED or DISPATCHED
+    running_jobs       integer NOT NULL,
+    unfinished_seconds double precision NOT NULL,
+    workers            integer NOT NULL, -- workers we have
+    desired_workers    integer NOT NULL  -- workers we should have
+);
