@@ -1,0 +1,154 @@
+/* Looks like shipping labels on a packing bench: one label per file, with the
+   plan as a coloured end strip. No fonts or files are loaded from the internet,
+   so the page also works offline during the presentation. */
+:root {
+  --bench: #dce6e3;
+  --label: #ffffff;
+  --ink: #17302c;
+  --quiet: #50655f;
+  --line: #a9bab5;
+  --express: #c8321a;
+  --standard: #1f55b5;
+  --bulk: #566a65;
+  --display: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bench);
+  color: var(--ink);
+  font: 1rem/1.5 "Segoe UI", system-ui, sans-serif;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: baseline;
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+  background: var(--ink);
+  color: #fff;
+}
+header strong { font: 600 1.35rem var(--display); }
+header span { color: #c3d3ce; }
+main {
+  display: grid;
+  grid-template-columns: minmax(20rem, 27rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  max-width: 84rem;
+  padding: 2rem clamp(1rem, 4vw, 3rem) 4rem;
+}
+h1, h2 { margin: 0; font-family: var(--display); font-weight: 600; line-height: 1.15; }
+h1 { font-size: 2.4rem; }
+h2 { font-size: 1.6rem; }
+
+/* The form */
+fieldset { margin: 1.5rem 0 0; padding: 0; border: 0; }
+legend { margin-bottom: 0.5rem; padding: 0; font-weight: 600; }
+fieldset label {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  padding: 0.55rem 0.75rem;
+  background: var(--label);
+  border: 1px solid var(--line);
+  border-bottom-width: 0;
+  cursor: pointer;
+}
+fieldset label:last-child { border-bottom-width: 1px; }
+fieldset label span { grid-column: 2; color: var(--quiet); font-size: 0.9rem; }
+fieldset input { margin: 0.35rem 0 0; accent-color: var(--ink); }
+fieldset label:has(input:checked) { box-shadow: inset 5px 0 0 var(--ink); }
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); }
+.plans legend { grid-column: 1 / -1; }
+.plans label, .plans label:last-child { border-width: 1px 1px 1px 0; align-content: start; }
+.plans legend + label { border-left-width: 1px; }
+.plans label:has(input:checked) { color: #fff; box-shadow: none; }
+.plans label:has(input:checked) span { color: #fff; }
+.plans .high:has(input:checked) { background: var(--express); }
+.plans .medium:has(input:checked) { background: var(--standard); }
+.plans .low:has(input:checked) { background: var(--bulk); }
+.plans input { accent-color: #fff; }
+
+.files { position: relative; margin-top: 1.5rem; }
+.files input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#drop {
+  display: grid;
+  place-content: center;
+  min-height: 8rem;
+  padding: 1rem;
+  text-align: center;
+  border: 2px dashed var(--quiet);
+  cursor: pointer;
+}
+#drop b { font: 600 1.35rem var(--display); text-decoration: underline; text-underline-offset: 0.2em; }
+#drop span { color: var(--quiet); }
+#drop.over { background: var(--label); border-style: solid; }
+#chosen { margin: 0.5rem 0 0; overflow-wrap: anywhere; }
+
+button, .download {
+  font: 600 1rem var(--display);
+  color: var(--ink);
+  cursor: pointer;
+}
+#send {
+  width: 100%;
+  margin-top: 1.5rem;
+  padding: 0.9rem;
+  font-size: 1.2rem;
+  color: #fff;
+  background: var(--ink);
+  border: 0;
+}
+#send:disabled { background: #7b8d88; cursor: not-allowed; }
+#message { min-height: 1.5rem; margin: 0.5rem 0 0; color: #a02310; font-weight: 600; }
+:is(button, a, #drop):focus-visible,
+label:has(input:focus-visible),
+.files input:focus-visible { outline: 3px solid #e59a00; outline-offset: 2px; }
+.files:has(input:focus-visible) #drop { outline: 3px solid #e59a00; outline-offset: 2px; }
+
+/* The labels */
+.list-head { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: baseline; }
+.list-head p { margin: 0; color: var(--quiet); }
+#clear { margin-left: auto; padding: 0; background: none; border: 0; text-decoration: underline; }
+#empty { max-width: 28rem; margin-top: 1rem; color: var(--quiet); }
+#jobs { display: grid; gap: 0.6rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.job {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) 11rem 7rem;
+  gap: 0 1.25rem;
+  align-items: center;
+  min-height: 4.25rem;
+  background: var(--label);
+}
+.plan {
+  display: grid;
+  align-self: stretch;
+  place-content: center;
+  color: #fff;
+  font: 600 1.1rem var(--display);
+  background: var(--standard);
+}
+.high .plan { background: var(--express); }
+.low .plan { background: var(--bulk); }
+.about { padding: 0.6rem 0; }
+.name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task, .status { color: var(--quiet); font-size: 0.9rem; }
+.track { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-bottom: 0.25rem; }
+.track i { height: 7px; background: #d5dfdc; }
+.step-1 i:nth-child(-n + 1), .step-2 i:nth-child(-n + 2), .step-3 i { background: var(--ink); }
+.step-2 i:nth-child(2) { animation: working 1.2s ease-in-out infinite alternate; }
+.failed .track i { background: #a02310; }
+.failed .status { color: #a02310; font-weight: 600; }
+.download { justify-self: start; text-underline-offset: 0.2em; }
+@keyframes working { to { opacity: 0.35; } }
+
+@media (max-width: 62rem) { main { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 36rem) {
+  .plans { grid-template-columns: 1fr; }
+  .plans label, .plans label:last-child { border-width: 1px 1px 0 1px; }
+  .plans label:last-child { border-bottom-width: 1px; }
+  .job { grid-template-columns: 5.5rem minmax(0, 1fr); padding-right: 1rem; }
+  .plan { grid-row: 1 / span 3; }
+  .progress, .download { grid-column: 2; padding-bottom: 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .track i { animation: none !important; } }
